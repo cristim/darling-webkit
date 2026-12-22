@@ -1131,7 +1131,11 @@ void WebContextMenuProxyMac::didDismissContextMenu(NSMenu *menu)
 
 void WebContextMenuProxyMac::captionStyleMenuSetPreviewProfileID(const String& profileID)
 {
+#if ENABLE(VIDEO) // DARLING: the caption style menu is for media elements
     protect(page())->setCaptionDisplaySettingsPreviewProfileID(m_frameInfo, profileID);
+#else
+    UNUSED_PARAM(profileID);
+#endif
 }
 
 void WebContextMenuProxyMac::captionStyleMenuWillOpen()
