@@ -132,6 +132,13 @@ function(_darling_webkit_collect_libraries dir out)
 	set(result "")
 	get_property(targets DIRECTORY "${dir}" PROPERTY BUILDSYSTEM_TARGETS)
 	foreach (target IN LISTS targets)
+		# Not the Swift overlays (swift<module>): WebKit uses none of them, and
+		# waiting for the slowest one, SwiftUI, kept every slice from starting.
+		# The overlays that frameworks re-export have a placeholder with the same
+		# install name, which ld64 needs to find.
+		if (target MATCHES "^swift" AND NOT target MATCHES "_placeholder$")
+			continue()
+		endif ()
 		get_target_property(type ${target} TYPE)
 		if (type STREQUAL "SHARED_LIBRARY")
 			_darling_webkit_uses_product(${target} uses_webkit)
