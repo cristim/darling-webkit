@@ -1,33 +1,32 @@
 # darling-webkit
 
-## Upstream URL
+[WebKit](https://webkit.org) for [Darling](https://github.com/darlinghq/darling), based on Apple's [open source release](https://github.com/apple-oss-distributions/WebKit). It provides `JavaScriptCore.framework`, `WebCore.framework`, `WebKitLegacy.framework` and `WebKit.framework`.
 
-https://github.com/apple-oss-distributions/WebKit/tree/WebKit-7624.2.5.11.4
+| Path | Contents |
+|---|---|
+| `darling` | Darling's build of WebKit. The comment at the top of [darling/CMakeLists.txt](darling/CMakeLists.txt) explains how it works |
+| `Source` | WebKit's sources, with changes for Darling |
 
-The tree is Apple's `WebKit` at Apple's newest release, `WebKit-7624.2.5.11.4` (2026-06-05).
-It is `src/external/WebKit` in `darlinghq/darling`, and the superproject builds it through
-`darling/CMakeLists.txt` (`darling_add_unit(jsc external/WebKit/darling)`).
+## Building
 
-`WebKit-7624.1.16.11.4` was the revision this tree used to carry;
-`WebKit-7624.1.16.11.4` -> `WebKit-7624.2.5.11.4` is Apple's delta over the two releases in
-between (1567 files, +107 424/-76 216).
+This repository is built as part of Darling, where it's the `src/external/WebKit` submodule. The default build of Darling doesn't include it. Add the `jsc` component for JavaScriptCore only, or `webkit` for all four frameworks:
 
-Darling's own part of the tree is the `darling/` directory — the CMake build that turns the
-Apple tree into WebKit.framework, `darling/toolchain.cmake.in`, the header and resource
-scripts — the build wiring Darling patches in `Source/cmake/OptionsMac.cmake`,
-`Source/cmake/WebKitMacros.cmake` and the per-framework `PlatformMac.cmake` files, and the
-port guards in about 390 source files (`ENABLE(VIDEO) && USE(AVFOUNDATION)` conditions,
-`DARLING` branches, Darling-side SPI fallbacks).
+```sh
+cmake -DCOMPONENTS=stock,webkit ..
+```
 
-Apple's update moves the spatial-audio check out of
-`MediaSessionManagerCocoa::supportsSpatialAudioPlaybackForConfiguration()` into the new
-`WebCore::SpatialAudioPlaybackHelper`
-(`platform/audio/cocoa/SpatialAudioPlaybackHelper.h`,
-`platform/audio/mac/SpatialAudioPlaybackHelperMac.cpp`,
-`platform/audio/ios/SpatialAudioPlaybackHelperIOS.mm`).  Darling's guard for it — the
-AudioToolbox soft links belong to AVFoundation, so without `USE(AVFOUNDATION)` there is no
-spatial audio — moved with it, into `SpatialAudioPlaybackHelperMac.cpp`.
+Besides Darling's own dependencies, it needs Perl, Ruby with ERB, `gperf` and `unifdef`.
 
-## Updating Source
+JavaScriptCore is built for every architecture that Darling is built for. The other three are only built for the 64-bit ones. `WebKit.framework` also has an i386 slice, but it's a stub that only lets 32-bit applications load. See the [build instructions](https://docs.darlinghq.org/build-instructions.html).
 
-When updating the source code, make sure to refer to the [`Updating Sources`](https://docs.darlinghq.org/contributing/updating-sources/index.html#updating-sources) section from the Darling Docs website. Additional details (if any) can be found in [`darling/notes/UPDATE_SOURCE.md`](darling/notes/UPDATE_SOURCE.md).
+## Testing
+
+There are no tests for Darling's build in this repository. Darling has some in `tests/jsc` and `tests/src/webkit_*.m`. Its `webkit.yaml` workflow builds the `webkit` component when this submodule changes, and once a week.
+
+## Updating
+
+The sources are Apple's [`WebKit-7624.2.5.11.4`](https://github.com/apple-oss-distributions/WebKit/tree/WebKit-7624.2.5.11.4). [Updating Sources](https://docs.darlinghq.org/contributing/updating-sources/index.html#updating-sources) describes how to move to a newer release. Besides `darling`, our changes are in `Source/cmake` and the frameworks' `PlatformMac.cmake` files, and in `DARLING` and feature guards in the sources.
+
+## Contributing
+
+See [Contributing](https://docs.darlinghq.org/contributing/index.html) for how to submit a pull request.
