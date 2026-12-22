@@ -131,7 +131,9 @@ void NetworkLoader::start(URL&& url, RefPtr<JSON::Object>&& jsonPayload, WebCore
     RetainPtr crossSiteMainDocument = [NSURLComponents componentsWithURL:request.get().URL resolvingAgainstBaseURL:NO];
     crossSiteMainDocument.get().host = [NSString stringWithFormat:@"not-%@", crossSiteMainDocument.get().host];
     [request setMainDocumentURL:crossSiteMainDocument.get().URL];
+#if ENABLE(APP_PRIVACY_REPORT)
     [request setAttribution:NSURLRequestAttributionUser];
+#endif
 
     if (jsonPayload) {
         request.get().HTTPMethod = @"POST";
