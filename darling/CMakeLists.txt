@@ -281,6 +281,22 @@ endforeach ()
 
 # --- Joining the slices and installing --------------------------------------
 
+# _darling_webkit_sign_command(<out> <identifier> <file>): sets <out> to the
+# COMMAND arguments that give <file> an ad-hoc code signature with the given
+# identifier, and <out>_deps to what that command needs, or both to nothing
+# when ADHOC_CODESIGN is off. Darling's own images are signed by use_ld64()
+# right after they are linked; the slices WebKit's build links are not, so the
+# joined file is signed here, each slice on its own, before it is installed.
+function(_darling_webkit_sign_command out identifier file)
+	if (ADHOC_CODESIGN)
+		set(${out} COMMAND "$<TARGET_FILE:adhoc-sign>" "--identifier=${identifier}" "${file}" PARENT_SCOPE)
+		set(${out}_deps adhoc-sign PARENT_SCOPE)
+	else ()
+		set(${out} "" PARENT_SCOPE)
+		set(${out}_deps "" PARENT_SCOPE)
+	endif ()
+endfunction()
+
 # darling_webkit_framework(<name> <archs> [PRIVATE] [IN <umbrella>] [STUB_SLICE <target>])
 #
 # Joins the slices of framework <name> into one file and installs the framework
@@ -308,12 +324,14 @@ function(darling_webkit_framework name archs)
 	# darling_lipo(): a target that links against the imported library depends
 	# on its file, and CMake would drop a rule that had that file as its OUTPUT.
 	set(stamp "${fat}.lipo-stamp")
+	_darling_webkit_sign_command(sign "${name}" "${fat}")
 	add_custom_command(OUTPUT "${stamp}"
 		BYPRODUCTS "${fat}"
 		COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/fat"
 		COMMAND "${DARLING_CCTOOLS}/misc/lipo" -create ${slices} -output "${fat}"
+		${sign}
 		COMMAND "${CMAKE_COMMAND}" -E touch "${stamp}"
-		DEPENDS ${slices} ${deps} lipo
+		DEPENDS ${slices} ${deps} lipo ${sign_deps}
 		COMMENT "Running lipo to create ${name}"
 		VERBATIM)
 	add_custom_target(${name}_fat ALL DEPENDS "${stamp}")
@@ -433,12 +451,14 @@ function(darling_webkit_xpc_service identifier archs)
 	endforeach ()
 	set(fat "${CMAKE_CURRENT_BINARY_DIR}/fat/${identifier}")
 	set(stamp "${fat}.lipo-stamp")
+	_darling_webkit_sign_command(sign "${identifier}" "${fat}")
 	add_custom_command(OUTPUT "${stamp}"
 		BYPRODUCTS "${fat}"
 		COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/fat"
 		COMMAND "${DARLING_CCTOOLS}/misc/lipo" -create ${slices} -output "${fat}"
+		${sign}
 		COMMAND "${CMAKE_COMMAND}" -E touch "${stamp}"
-		DEPENDS ${slices} ${deps} lipo
+		DEPENDS ${slices} ${deps} lipo ${sign_deps}
 		COMMENT "Running lipo to create ${identifier}"
 		VERBATIM)
 	add_custom_target(${identifier}_fat ALL DEPENDS "${stamp}")
