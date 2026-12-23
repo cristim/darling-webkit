@@ -30,7 +30,9 @@
 
 /* These need to be included first. */
 #include "pas_thread.h"
-#if defined(__has_include)
+/* DARLING: a value the build sets is kept. */
+#if defined(PAS_HAVE_PTHREAD_MACHDEP_H)
+#elif defined(__has_include)
 #if __has_include(<pthread/tsd_private.h>)
 #include <pthread/tsd_private.h>
 #define PAS_HAVE_PTHREAD_MACHDEP_H 1
