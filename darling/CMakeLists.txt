@@ -204,7 +204,7 @@ foreach (arch IN LISTS DARLING_WEBKIT_JSC_ARCHS)
 			-DENABLE_C_LOOP=ON -DENABLE_JIT=OFF -DENABLE_DFG_JIT=OFF -DENABLE_FTL_JIT=OFF
 			-DENABLE_WEBASSEMBLY=OFF -DENABLE_SAMPLING_PROFILER=OFF)
 	elseif (arch STREQUAL "arm64")
-		# <pthread/tsd_private.h> and the JIT read the thread's data through
+		# With <pthread/tsd_private.h>, WebKit reads the thread's data through
 		# TPIDRRO_EL0, which is always 0 in a Linux process. Use the public
 		# pthread_getspecific() instead, as WebKit does without that header.
 		set(DARLING_WEBKIT_ARCH_FLAGS

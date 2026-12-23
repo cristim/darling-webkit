@@ -119,7 +119,8 @@ PAS_END_EXTERN_C;
 #elif PAS_OS(DARWIN) /* !PAS_USE_SPINLOCKS */
 
 
-#if defined(__has_include) && __has_include(<os/lock_private.h>) && (defined(LIBPAS) || defined(PAS_BMALLOC))
+/* DARLING: the inline locks read the thread's data directly, like <pthread/tsd_private.h>. */
+#if PAS_HAVE_PTHREAD_MACHDEP_H && defined(__has_include) && __has_include(<os/lock_private.h>) && (defined(LIBPAS) || defined(PAS_BMALLOC))
 #define PAS_USE_ULOCK_SPI 1
 #define PAS_USE_ULOCK_FLAGS_API 0
 #if !defined(OS_UNFAIR_LOCK_INLINE) || !OS_UNFAIR_LOCK_INLINE

@@ -1,5 +1,5 @@
 // CFLAGS: -framework JavaScriptCore
-// Evaluates a script on the main thread and on a second one. On arm64 the first
+// Evaluates a script on the main thread and on three new ones. On arm64 the first
 // allocation in JavaScriptCore crashed when it read the thread's data directly.
 #include <JavaScriptCore/JavaScriptCore.h>
 #include <pthread.h>
