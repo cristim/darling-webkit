@@ -203,6 +203,12 @@ foreach (arch IN LISTS DARLING_WEBKIT_JSC_ARCHS)
 		list(APPEND arch_args
 			-DENABLE_C_LOOP=ON -DENABLE_JIT=OFF -DENABLE_DFG_JIT=OFF -DENABLE_FTL_JIT=OFF
 			-DENABLE_WEBASSEMBLY=OFF -DENABLE_SAMPLING_PROFILER=OFF)
+	elseif (arch STREQUAL "arm64")
+		# With <pthread/tsd_private.h>, WebKit reads the thread's data through
+		# TPIDRRO_EL0, which is always 0 in a Linux process. Use the public
+		# pthread_getspecific() instead, as WebKit does without that header.
+		set(DARLING_WEBKIT_ARCH_FLAGS
+			"-DHAVE_FAST_TLS=0 -DHAVE_PTHREAD_MACHDEP_H=0 -DPAS_HAVE_PTHREAD_MACHDEP_H=0")
 	endif ()
 
 	set(toolchain "${CMAKE_CURRENT_BINARY_DIR}/toolchain-${arch}.cmake")

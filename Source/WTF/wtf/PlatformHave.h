@@ -268,7 +268,8 @@
 #define HAVE_ISDEBUGGERPRESENT 1
 #endif
 
-#if __has_include(<pthread/tsd_private.h>)
+/* DARLING: a value the build sets is kept. */
+#if __has_include(<pthread/tsd_private.h>) && !defined(HAVE_FAST_TLS)
 #define HAVE_FAST_TLS 1
 
 #if PLATFORM(MAC) \
