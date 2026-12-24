@@ -324,6 +324,11 @@ function(darling_webkit_framework name archs)
 	if (FW_STUB_SLICE)
 		list(APPEND slices "$<TARGET_FILE:${FW_STUB_SLICE}>")
 		list(APPEND deps ${FW_STUB_SLICE})
+		# A ppc slice is added to the stub's file in place, after the stub is linked: join the
+		# file once it is there
+		if (TARGET ${FW_STUB_SLICE}_ppc_merge)
+			list(APPEND deps ${FW_STUB_SLICE}_ppc_merge)
+		endif ()
 	endif ()
 	set(fat "${CMAKE_CURRENT_BINARY_DIR}/fat/${name}")
 	# The output is a stamp with the joined file as a byproduct, as in
