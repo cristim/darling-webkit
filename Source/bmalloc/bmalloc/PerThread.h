@@ -37,7 +37,9 @@
 #include <pthread.h>
 #endif
 
-#if defined(__has_include)
+// DARLING: a value the build sets is kept.
+#if defined(HAVE_PTHREAD_MACHDEP_H)
+#elif defined(__has_include)
 #if __has_include(<pthread/tsd_private.h>)
 #include <pthread/tsd_private.h>
 #define HAVE_PTHREAD_MACHDEP_H 1
