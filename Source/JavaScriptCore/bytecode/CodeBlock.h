@@ -162,7 +162,7 @@ private:
         template<typename T>
         static uint8_t hash(T src)
         {
-            uintptr_t value = std::bit_cast<uintptr_t>(src);
+            uint64_t value = std::bit_cast<uintptr_t>(src);
             value = value ^ (value >> 32);
             value = value ^ (value >> 16);
             value = value ^ (value >> 8);
@@ -178,19 +178,19 @@ private:
         }
 
         uint8_t get(unsigned index) { return m_data >> (index * CHAR_BIT); }
-        void set(unsigned index, uint8_t value) { m_data |= static_cast<uintptr_t>(value) << (index * CHAR_BIT); }
+        void set(unsigned index, uint8_t value) { m_data |= static_cast<uint64_t>(value) << (index * CHAR_BIT); }
 
-        uintptr_t value() const { return m_data; }
+        uint64_t value() const { return m_data; }
 
     private:
-        uintptr_t m_data { 0 };
+        uint64_t m_data { 0 };
 #else
         static constexpr bool isEnabled = false;
         template<typename T> static uint8_t hash(T) { return 0; }
         template<typename T, typename U> static uint8_t hash(T, U) { return 0; }
         uint8_t get(unsigned) { return 0; }
         void set(unsigned, uint8_t) { }
-        uintptr_t value() const { return 0; }
+        uint64_t value() const { return 0; }
 #endif
     };
 
